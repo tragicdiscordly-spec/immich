@@ -284,27 +284,23 @@ class ImmichAppState extends ConsumerState<ImmichApp> with WidgetsBindingObserve
 
     return ProviderScope(
       overrides: [localeProvider.overrideWithValue(context.locale)],
-      child: MaterialApp.router(
-        title: 'Immich',
-        debugShowCheckedModeBanner: true,
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        localizationsDelegates: [...context.localizationDelegates, ...fallbackLocalizationDelegates],
-        supportedLocales: context.supportedLocales,
-        locale: context.locale,
-        themeMode: ref.watch(appConfigProvider.select((config) => config.theme.mode)),
-        darkTheme: getThemeData(colorScheme: immichTheme.dark, locale: context.locale),
-        theme: getThemeData(colorScheme: immichTheme.light, locale: context.locale),
-        builder: (context, child) => ImmichTranslationProvider(
-          translations: ImmichTranslations(
-            submit: context.t.submit,
-            password: context.t.password,
-            undo: context.t.undo,
+      child: ImmichTranslationProvider(
+        translations: ImmichTranslations(submit: context.t.submit, password: context.t.password, undo: context.t.undo),
+        child: MaterialApp.router(
+          title: 'Immich',
+          debugShowCheckedModeBanner: true,
+          scaffoldMessengerKey: scaffoldMessengerKey,
+          localizationsDelegates: [...context.localizationDelegates, ...fallbackLocalizationDelegates],
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
+          themeMode: ref.watch(appConfigProvider.select((config) => config.theme.mode)),
+          darkTheme: getThemeData(colorScheme: immichTheme.dark, locale: context.locale),
+          theme: getThemeData(colorScheme: immichTheme.light, locale: context.locale),
+          builder: (context, child) => ImmichThemeProvider(colorScheme: context.colorScheme, child: child!),
+          routerConfig: router.config(
+            deepLinkBuilder: _deepLinkBuilder,
+            navigatorObservers: () => [AppNavigationObserver(ref: ref), TransitioningRouteObserver()],
           ),
-          child: ImmichThemeProvider(colorScheme: context.colorScheme, child: child!),
-        ),
-        routerConfig: router.config(
-          deepLinkBuilder: _deepLinkBuilder,
-          navigatorObservers: () => [AppNavigationObserver(ref: ref), TransitioningRouteObserver()],
         ),
       ),
     );
